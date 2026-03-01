@@ -1,69 +1,61 @@
-#include <iomanip>
 #include <iostream>
-#include <string>
 #include <fstream>
+#include "include/Task1.hpp"
+#include "include/Task2.hpp"
 #include "include/Task3.hpp"
 
 using namespace std;
 
-ActivityLogging::ActivityLogging(int size) {
-    maxSize = size;
-    logQueue = new LogEntry[maxSize];
-    front = 0;
-    rear = -1;
-    currentCount = 0;
-}
+class PLAPS_System {
+private:
+    SessionManagement task1;
+    ActivityNavigation task2;
+    ActivityLogging task3;
 
-ActivityLogging::~ActivityLogging() {
-    delete[] logQueue;
-}
-
-void ActivityLogging::addLog(string id, string name, string topic, int score) {
-    rear = (rear + 1) % maxSize;
-    
-    logQueue[rear].studentID = id;
-    logQueue[rear].name = name;
-    logQueue[rear].topic = topic;
-    logQueue[rear].score = score;
-
-    if (currentCount < maxSize) {
-        currentCount++;
-    } else {
-        front = (front + 1) % maxSize;
-    }
-    
-    exportData();
-}
-
-void ActivityLogging::displayLogs() {
-    if (currentCount == 0) {
-        cout << "No logs available.\n";
-        return;
+public:
+    PLAPS_System() : task1(10), task3(10) {
     }
 
-    cout << "\n--- System Logs ---\n";
-    cout << left << setw(10) << "ID" << setw(10) << "Name" << setw(10) << "Topic" << setw(8) << "Score" << endl;
-    
-    for (int i = 0; i < currentCount; i++) {
-        int index = (front + i) % maxSize;
-        cout << left << setw(10) << logQueue[index].studentID 
-             << setw(10) << logQueue[index].name 
-             << setw(10) << logQueue[index].topic 
-             << setw(8) << logQueue[index].score << endl;
-    }
-}
+    void Menu() {
+        int choice;
+        do {
+            cout << "\n------- PLAPS System Menu -------\n";
+            cout << "1. Learner & Session Management\n";
+            cout << "2. Activity & Session Flow\n";
+            cout << "3. Activity and Performance History\n";
+            cout << "4. At-Risk Learner Priority and Recommendation Engine\n";
+            cout << "0. Exit\n";
+            cout << "Selection: ";
+            
+            if (!(cin >> choice)) {
+                cin.clear();
+                cin.ignore(1000, '\n');
+                choice = -1;
+            }
 
-void ActivityLogging::exportData() {
-    ofstream outFile("dataset/data.csv");
-    if (!outFile) return;
-
-    outFile << "StudentID,Name,Topic,Score\n";
-    for (int i = 0; i < currentCount; i++) {
-        int index = (front + i) % maxSize;
-        outFile << logQueue[index].studentID << "," 
-                << logQueue[index].name << "," 
-                << logQueue[index].topic << "," 
-                << logQueue[index].score << "\n";
+            switch(choice) {
+                case 1:
+                    task1.handleTask1Menu();
+                    break;
+                case 2:
+                    task2.handleTask2Menu(task1,task3);
+                    break;
+                case 3:
+                    task3.displayLogs();
+                    break;
+                case 0:
+                    cout << "Exit System." << endl;
+                    break;
+                default:
+                    cout << "Invalid selection. Please try again." << endl;
+                    break;
+            }
+        } while (choice != 0);
     }
-    outFile.close();
+};
+
+int main() {
+    PLAPS_System system;
+    system.Menu();
+    return 0;
 }
