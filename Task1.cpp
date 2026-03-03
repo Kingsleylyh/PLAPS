@@ -24,14 +24,59 @@ SessionManagement::~SessionManagement() {
     }
 }
 
+void SessionManagement::activeSession() {
+    while (count < capacity && head != nullptr) {
+        Node* toMove = head;
+
+        rear++; 
+        sessionQueue[rear] = toMove->data;
+        count++;
+
+        head = head->next;
+        
+        cout << "[" << toMove->data.id << "] " << toMove->data.name << " has entered the Active Session.\n";
+        delete toMove;
+    }
+}
+
 void SessionManagement::registerLearner(string id, string name) {
     Node* newNode = new Node();
     newNode->data.id = id;
     newNode->data.name = name;
-    newNode->next = head;
-    head = newNode;
+    newNode->next = nullptr;
+
+    int topicChoice = 0;
+    string selectedTopic;
+    while (topicChoice < 1 || topicChoice > 4) {
+        cout << "\nRegistration for: " << name << endl;
+        cout << "Select Learning Topic:\n1. Java\n2. Python\n3. C++\n4. HTML\nChoice: ";
+        if (!(cin >> topicChoice)) {
+            cin.clear(); cin.ignore(1000, '\n'); topicChoice = 0;
+        }
+    }
+
+    switch(topicChoice) {
+        case 1: selectedTopic = "Java"; break;
+        case 2: selectedTopic = "Python"; break;
+        case 3: selectedTopic = "C++"; break;
+        case 4: selectedTopic = "HTML"; break;
+    }
+    newNode->data.currentTopic = selectedTopic;
+
+    if (head == nullptr) {
+        head = newNode;
+    } else {
+        Node* temp = head;
+        while (temp->next != nullptr) {
+            temp = temp->next;
+        }
+        temp->next = newNode;
+    }
+
+    cout << "[" << id << "] registered and added to Waiting Lobby.\n";
     
-    cout << "[" << id << "] " << name << " registered.\n";
+    activeSession();
+    displayAll();
 }
 
 void SessionManagement::handleTask1Menu() {
@@ -42,10 +87,9 @@ void SessionManagement::handleTask1Menu() {
         cout << "\n==============================\n";
         cout << "   LEARNER MANAGEMENT SYSTEM  \n";
         cout << "==============================\n";
-        cout << "1. Register New Learner\n";
-        cout << "2. Join Active Session\n";
-        cout << "3. Exit Session\n";
-        cout << "4. View Lists & Queue\n";
+        cout << "1. Register & Join Lobby \n";
+        cout << "2. Exit Active Session\n";
+        cout << "3. View Lobby & Active Queue\n";
         cout << "0. Back to Main Menu\n";
         cout << "Select a Feature: ";
         cin >> task1Choice;
@@ -57,13 +101,9 @@ void SessionManagement::handleTask1Menu() {
                 registerLearner(id, name);
                 break;
             case 2:
-                cout << "Enter Student ID to Join: "; cin >> id;
-                joinSession(id); 
-                break;
-            case 3:
                 exitSession(); 
                 break;
-            case 4:
+            case 3:
                 displayAll();
                 break;
             case 0:
@@ -74,52 +114,9 @@ void SessionManagement::handleTask1Menu() {
     } while (task1Choice != 0);
 }
 
-void SessionManagement::joinSession(string id) { 
-    if (count >= capacity) {
-        cout << "The session queue is full!\n";
-        return;
-    }
-
-    Node* current = head;
-    bool found = false;
-    while (current != nullptr) {
-        if (current->data.id == id) {
-            found = true;
-            
-            int topicChoice = 0;
-            string selectedTopic;
-
-            while (topicChoice < 1 || topicChoice > 4) {
-                cout << "\nID Validated: " << current->data.name << endl;
-                cout << "Select Learning Topic:\n1. Java\n2. Python\n3. C++\n4. HTML\nChoice: ";
-                if (!(cin >> topicChoice)) {
-                    cin.clear(); cin.ignore(1000, '\n'); topicChoice = 0;
-                }
-            }
-
-            switch(topicChoice) {
-                case 1: selectedTopic = "Java"; break;
-                case 2: selectedTopic = "Python"; break;
-                case 3: selectedTopic = "C++"; break;
-                case 4: selectedTopic = "HTML"; break;
-            }
-
-            rear++; 
-            sessionQueue[rear] = current->data;
-            sessionQueue[rear].currentTopic = selectedTopic;
-            count++;
-            
-            cout << "[" << id << "] added to queue for " << selectedTopic << ".\n";
-            break;
-        }
-        current = current->next;
-    }
-    if (!found) cout << "Student ID [" << id << "] not found.\n";
-}
-
 void SessionManagement::exitSession() {
     if (count == 0) {
-        cout << "No learners currently in the queue.\n";
+        cout << "No learners currently in the active session.\n";
         return;
     }
 
@@ -127,36 +124,65 @@ void SessionManagement::exitSession() {
     cout << "Enter Student ID to Exit: ";
     cin >> idToExit;
 
-    if (sessionQueue[0].id == idToExit) {
-        cout << "[" << sessionQueue[0].name << "] has left the queue.\n";
+    int foundIndex = -1;
+
+    for (int i = 0; i < count; i++) {
+        if (sessionQueue[i].id == idToExit) {
+            foundIndex = i;
+            break;
+        }
+    }
+
+    if (foundIndex != -1) {
+        cout << "[" << sessionQueue[foundIndex].id << "] " << sessionQueue[foundIndex].name << " has left the session.\n";
         
-        // Linear Queue Shifting
-        for (int i = 0; i < count - 1; i++) {
+
+        for (int i = foundIndex; i < count - 1; i++) {
             sessionQueue[i] = sessionQueue[i + 1];
         }
+        
         rear--; 
         count--;
+
+        activeSession();
     } else {
-        cout << "ID [" << idToExit << "] is not at the front of the queue.\n";
+        cout << "ID [" << idToExit << "] was not found in the Active Session.\n";
     }
+    
+    displayAll();
 }
 
 void SessionManagement::displayAll() {
-    cout << "\n--- [Registered Learners] ---\n";
+    cout << "\n==========================================";
+    cout << "\n         SYSTEM STATUS OVERVIEW";
+    cout << "\n==========================================\n";
+    
+    cout << "\n--- [Registration List] ---\n";
     Node* temp = head;
-    if (!temp) cout << "(No students registered yet)\n";
-    while (temp != nullptr) {
-        cout << "ID: " << temp->data.id << " | Name: " << temp->data.name << endl;
-        temp = temp->next;
+    if (!temp) {
+        cout << "(No other registered learners)\n";
+    } else {
+        int regPos = 1;
+        while (temp != nullptr) {
+            cout << regPos++ << ". ID: " << temp->data.id 
+                 << " | Name: " << temp->data.name 
+                 << " [Status: Waiting]\n";
+            temp = temp->next;
+        }
     }
 
-    cout << "\n--- [Active Session Queue] ---\n";
-    if (count == 0) cout << "(Queue is empty)\n";
-    for (int i = 0; i < count; i++) {
-        cout << i + 1 << ". " << sessionQueue[i].id << " [" << sessionQueue[i].currentTopic << "]\n";
+    cout << "--- [Active Session (" << count << "/" << capacity << ")] ---\n";
+    if (count == 0) {
+        cout << "(No learners currently in an active session)\n";
+    } else {
+        for (int i = 0; i < count; i++) {
+            cout << i + 1 << ". ID: " << sessionQueue[i].id 
+                 << " | Name: " << sessionQueue[i].name 
+                 << " [" << sessionQueue[i].currentTopic << "]\n";
+        }
     }
+    cout << "==========================================\n";
 }
-
 
 string SessionManagement::getTopicForLearner(string id) {
     if (count > 0 && sessionQueue[0].id == id) {
@@ -172,15 +198,31 @@ string SessionManagement::getNameForLearner(string id) {
     return "Unknown";
 }
 
-void SessionManagement::completeSessionFlow(string id, int score) {
+void SessionManagement::completeSessionFlow(string id, int score, int timeTaken) {
     if (count > 0 && sessionQueue[0].id == id) {
-        // Shifting Logic
+        
+        bool isPassed = (score >= 60);
+        
+        time_t now = time(0);
+        char* dt = ctime(&now); 
+        
+        cout << "\n------------------------------------------";
+        cout << "\n       QUIZ RESULT ";
+        cout << "\n------------------------------------------";
+        cout << "\nLearner ID: " << id;
+        cout << "\nTopic     : " << sessionQueue[0].currentTopic;
+        cout << "\nScore     : " << score << "%";
+        cout << "\nStatus    : " << (isPassed ? "PASSED (>=60)" : "FAILED (<60)");
+        cout << "\nTime Taken: " << timeTaken << " seconds";
+        cout << "\nTimestamp : " << dt;
+        cout << "------------------------------------------\n";
+
         for (int i = 0; i < count - 1; i++) {
             sessionQueue[i] = sessionQueue[i + 1];
         }
         rear--;
         count--;
-        
-        cout << "[" << id << "] Session Completed.\n";
+
+        activeSession();
     }
 }
