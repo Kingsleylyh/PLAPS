@@ -2,6 +2,7 @@
 #include <iostream>
 #include <string>
 #include <fstream>
+#include <ctime>
 #include "include/Task3.hpp"
 
 using namespace std;
@@ -34,42 +35,39 @@ void ActivityLogging::handleTask3Menu() {
         cin >> choice;
 
         switch (choice) {
-            case 1:
-                displayLogs();
-                break;
+            case 1: displayLogs(); break;
             case 2:
                 cout << "Enter Student ID to filter: ";
                 cin >> searchID;
                 filterLogsByID(searchID);
                 break;
-            case 3:
-                exportData();
-                break;
-            case 0:
-                cout << "Return to Main Menu\n";
-                break;
-            default:
-                cout << "Invalid Input\n";
+            case 3: exportData(); cout << "Data exported\n"; break;
+            case 0: break;
+            default: cout << "Invalid Input\n";
         }
     } while (choice != 0);
 }
 
-void ActivityLogging::addLog(string id, string name, string topic, int score) {
+void ActivityLogging::addLog(string id, string name, string topic, int score, int timeTaken) {
     rear = (rear + 1) % maxSize;
     
     logQueue[rear].studentID = id;
     logQueue[rear].name = name;
     logQueue[rear].topic = topic;
     logQueue[rear].score = score;
+    logQueue[rear].timeSpent = timeTaken;
+    logQueue[rear].passed = (score >= 60);
+
+    time_t now = time(0);
+    char* dt = ctime(&now);
+    string ts(dt);
+    logQueue[rear].timestamp = ts.substr(0, ts.length() - 1);
 
     if (currentCount < maxSize) {
         currentCount++;
     } else {
-
-        front = (front + 1) % maxSize;
+        front = (front + 1) % maxSize; 
     }
-    
-    exportData();
 }
 
 void ActivityLogging::displayLogs() {
@@ -78,57 +76,53 @@ void ActivityLogging::displayLogs() {
         return;
     }
 
-    cout << "\n--- [Activity Logs] ---\n";
-    cout << left << setw(12) << "ID" << setw(15) << "Name" << setw(10) << "Topic" << setw(8) << "Score" << endl;
-    cout << "------------------------------------------------------------\n";
+    cout << "\n" << setfill('=') << setw(85) << "" << setfill(' ') << endl;
+    cout << left << setw(10) << "ID" << setw(12) << "Name" << setw(10) << "Topic" 
+         << setw(8) << "Score" << setw(10) << "Status" << setw(10) << "Time(s)" << "Timestamp" << endl;
+    cout << setfill('-') << setw(85) << "" << setfill(' ') << endl;
     
     for (int i = 0; i < currentCount; i++) {
         int index = (front + i) % maxSize;
-        cout << left << setw(12) << logQueue[index].studentID 
-             << setw(15) << logQueue[index].name 
+        cout << left << setw(10) << logQueue[index].studentID 
+             << setw(12) << logQueue[index].name 
              << setw(10) << logQueue[index].topic 
-             << setw(8) << logQueue[index].score << endl;
+             << setw(8) << logQueue[index].score 
+             << setw(10) << (logQueue[index].passed ? "PASS" : "FAIL")
+             << setw(10) << logQueue[index].timeSpent
+             << logQueue[index].timestamp << endl;
     }
 }
 
 void ActivityLogging::filterLogsByID(string id) {
-    if (currentCount == 0) {
-        cout << "No logs available to search.\n";
-        return;
-    }
-
     bool found = false;
-    cout << "\n--- Search Results for ID: " << id << " ---\n";
-    cout << left << setw(12) << "ID" << setw(15) << "Name" << setw(10) << "Topic" << setw(8) << "Score" << endl;
-    cout << "------------------------------------------------------------\n";
-
+    cout << "\n--- Results for ID: " << id << " ---\n";
+    
     for (int i = 0; i < currentCount; i++) {
         int index = (front + i) % maxSize;
         if (logQueue[index].studentID == id) {
-            cout << left << setw(12) << logQueue[index].studentID 
-                 << setw(15) << logQueue[index].name 
-                 << setw(10) << logQueue[index].topic 
-                 << setw(8) << logQueue[index].score << endl;
+            cout << "Topic: " << logQueue[index].topic 
+                 << " | Score: " << logQueue[index].score 
+                 << " | Status: " << (logQueue[index].passed ? "PASS" : "FAIL")
+                 << " | Time: " << logQueue[index].timeSpent << "s" << endl;
             found = true;
         }
     }
-
-    if (!found) {
-        cout << "No records found for Student ID: " << id << endl;
-    }
+    if (!found) cout << "No records found for " << id << endl;
 }
 
 void ActivityLogging::exportData() {
-    ofstream outFile("dataset/data.csv");
-
-    outFile << "StudentID,Name,Topic,Score\n";
+    ofstream outFile("dataset/data.csv", ios::app); 
+    
     for (int i = 0; i < currentCount; i++) {
         int index = (front + i) % maxSize;
         outFile << logQueue[index].studentID << "," 
                 << logQueue[index].name << "," 
                 << logQueue[index].topic << "," 
-                << logQueue[index].score << "\n";
+                << logQueue[index].score << ","
+                << (logQueue[index].passed ? "Yes" : "No") << ","
+                << logQueue[index].timeSpent << ","
+                << logQueue[index].timestamp << "\n";
     }
     outFile.close();
-    cout << "Data exported\n";
+    cout << "exported " << currentCount << " logs to Data File\n";
 }
