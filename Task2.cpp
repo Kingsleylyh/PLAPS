@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include <fstream>
+#include <ctime>
 #include "include/Task2.hpp"
 #include "include/Task1.hpp"
 #include "include/Task3.hpp"
@@ -80,6 +81,8 @@ void ActivityNavigation::handleTask2Menu(SessionManagement &sessionSys, Activity
     char userAns;
     int totalScore = 0;
 
+    time_t startTime = time(0);
+
     while (currentQ < 5) {
         bool validAction = false;
 
@@ -111,10 +114,11 @@ void ActivityNavigation::handleTask2Menu(SessionManagement &sessionSys, Activity
             }
         }
     }
+    time_t endTime = time(0);
+    int timeSpent = difftime(endTime, startTime);
 
-    cout << "\n--- Quiz Result: " << totalScore << "/100 ---\n";
-    logger.addLog(scanID, studentName, topic, totalScore);
-    sessionSys.completeSessionFlow(scanID, totalScore);
+    logger.addLog(scanID, studentName, topic, totalScore, timeSpent);
+    sessionSys.completeSessionFlow(scanID, totalScore, timeSpent);
 }
 
 void ActivityNavigation::completeActivity(string name, string topic, int score, int diff) {
