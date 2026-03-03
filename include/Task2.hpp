@@ -1,6 +1,5 @@
 #ifndef Task2_HPP
 #define Task2_HPP
-
 #include <string>
 #include <iostream>
 
@@ -26,7 +25,6 @@ private:
     ActivityNode* historyStack; 
     int totalCompleted;
 
-    // Quiz Data
     string questions[4][5];
     char answers[4][5];
 
