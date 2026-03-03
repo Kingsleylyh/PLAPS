@@ -15,6 +15,15 @@ struct Node {
     Node* next;
 };
 
+struct QuizRecord {
+    string learnerID;
+    string topic;
+    int score;
+    bool passed;
+    int timeSpent;
+    string timestamp;
+};
+
 class SessionManagement {
 private:
     Node* head;
@@ -30,11 +39,11 @@ public:
 
     void handleTask1Menu();
     void registerLearner(string id, string name);
-    void joinSession(string id);
+    void activeSession();
     void exitSession();
     void displayAll();
     string getTopicForLearner(string id);
-    void completeSessionFlow(string id, int score);
+    void completeSessionFlow(string id, int score, int timeTaken);
     string getNameForLearner(string id);
 };
 
