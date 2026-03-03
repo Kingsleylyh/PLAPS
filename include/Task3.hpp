@@ -2,8 +2,6 @@
 #define Task3_HPP
 
 #include <string>
-#include <iostream>
-#include <fstream>
 
 using namespace std;
 
@@ -12,6 +10,8 @@ struct LogEntry {
     string name;
     string topic;
     int score;
+    int timeSpent;
+    bool passed;
     string timestamp;
 };
 
@@ -27,9 +27,11 @@ public:
     ActivityLogging(int size = 10);
     ~ActivityLogging();
 
-    void addLog(string id, string name, string topic, int score);
+    void addLog(string id, string name, string topic, int score, int time);
     void displayLogs();
+    void filterLogsByID(string id);
     void exportData();
+    void handleTask3Menu();
 };
 
 #endif
