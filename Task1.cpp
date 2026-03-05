@@ -116,7 +116,8 @@ void SessionManagement::handleTask1Menu() {
 
 void SessionManagement::exitSession() {
     if (count == 0) {
-        cout << "No learners currently in the active session.\n";
+        cout << "\nNo learners currently in the active session.\n";
+        displayAll(); 
         return;
     }
 
@@ -134,9 +135,8 @@ void SessionManagement::exitSession() {
     }
 
     if (foundIndex != -1) {
-        cout << "[" << sessionQueue[foundIndex].id << "] " << sessionQueue[foundIndex].name << " has left the session.\n";
+        cout << "\n[" << sessionQueue[foundIndex].id << "] " << sessionQueue[foundIndex].name << " has left the session.\n";
         
-
         for (int i = foundIndex; i < count - 1; i++) {
             sessionQueue[i] = sessionQueue[i + 1];
         }
@@ -146,7 +146,7 @@ void SessionManagement::exitSession() {
 
         activeSession();
     } else {
-        cout << "ID [" << idToExit << "] was not found in the Active Session.\n";
+        cout << "\n ID [" << idToExit << "] not found in the Active Session.\n";
     }
     
     displayAll();
@@ -157,7 +157,7 @@ void SessionManagement::displayAll() {
     cout << "\n         SYSTEM STATUS OVERVIEW";
     cout << "\n==========================================\n";
     
-    cout << "\n--- [Registration List] ---\n";
+    cout << "\n--- [Waiting Queue] ---\n";
     Node* temp = head;
     if (!temp) {
         cout << "(No other registered learners)\n";
@@ -185,44 +185,51 @@ void SessionManagement::displayAll() {
 }
 
 string SessionManagement::getTopicForLearner(string id) {
-    if (count > 0 && sessionQueue[0].id == id) {
-        return sessionQueue[0].currentTopic; 
+    for (int i = 0; i < count; i++) {
+        if (sessionQueue[i].id == id) {
+            return sessionQueue[i].currentTopic; 
+        }
     }
     return "None";
 }
 
 string SessionManagement::getNameForLearner(string id) {
-    if (count > 0 && sessionQueue[0].id == id) {
-        return sessionQueue[0].name; 
+    for (int i = 0; i < count; i++) {
+        if (sessionQueue[i].id == id) {
+            return sessionQueue[i].name; 
+        }
     }
     return "Unknown";
 }
-
 void SessionManagement::completeSessionFlow(string id, int score, int timeTaken) {
-    if (count > 0 && sessionQueue[0].id == id) {
-        
+    bool found = false;
+    int index = -1;
+
+    for (int i = 0; i < count; i++) {
+        if (sessionQueue[i].id == id) {
+            index = i;
+            found = true;
+            break;
+        }
+    }
+
+    if (found) {
         bool isPassed = (score >= 60);
-        
         time_t now = time(0);
         char* dt = ctime(&now); 
-        
+
         cout << "\n------------------------------------------";
-        cout << "\n       QUIZ RESULT ";
+        cout << "\n       QUIZ RESULT";
         cout << "\n------------------------------------------";
         cout << "\nLearner ID: " << id;
-        cout << "\nTopic     : " << sessionQueue[0].currentTopic;
+        cout << "\nTopic     : " << sessionQueue[index].currentTopic;
         cout << "\nScore     : " << score << "%";
-        cout << "\nStatus    : " << (isPassed ? "PASSED (>=60)" : "FAILED (<60)");
+        cout << "\nStatus    : " << (isPassed ? "PASSED" : "FAILED");
         cout << "\nTime Taken: " << timeTaken << " seconds";
         cout << "\nTimestamp : " << dt;
         cout << "------------------------------------------\n";
-
-        for (int i = 0; i < count - 1; i++) {
-            sessionQueue[i] = sessionQueue[i + 1];
-        }
-        rear--;
-        count--;
-
-        activeSession();
+        
+    } else {
+        cout << "\nLearner ID " << id << " not found in active session.\n";
     }
 }
