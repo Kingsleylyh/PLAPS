@@ -3,6 +3,7 @@
     #include "include/Task1.hpp"
     #include "include/Task2.hpp"
     #include "include/Task3.hpp"
+    #include "include/Task4.hpp"
 
     using namespace std;
 
@@ -11,9 +12,10 @@
         SessionManagement task1;
         ActivityNavigation task2;
         ActivityLogging task3;
+        AtRiskManager task4;
 
     public:
-        PLAPS_System() : task1(10), task3(10) {
+        PLAPS_System() : task1(10), task3(10), task4(10)  {
         }
 
         void Menu() {
@@ -42,6 +44,9 @@
                         break;
                     case 3:
                         task3.handleTask3Menu();
+                        break;
+                    case 4:
+                        task4.handleTask4Menu();
                         break;
                     case 0:
                         cout << "Exit System." << endl;
