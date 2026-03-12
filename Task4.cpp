@@ -25,7 +25,7 @@ void AtRiskManager::RiskAnalysis() {
         stringstream ss(line);
         string id, name, topic, scoreStr, passedStr, timeStr, timestamp;
 
-       getline(ss, id, ',');
+        getline(ss, id, ',');
         getline(ss, name, ',');
         getline(ss, topic, ',');
         getline(ss, scoreStr, ',');
@@ -40,9 +40,9 @@ void AtRiskManager::RiskAnalysis() {
         rp.id = id;
         rp.name = name;
         rp.topic = topic;
-        rp.score = stoi(scoreStr);
+        rp.score = score;
         rp.passed = (passedStr == "1" || passedStr == "Yes"); 
-        rp.timeSpent = stoi(timeStr);
+        rp.timeSpent = timeTaken;
         rp.timestamp = timestamp;
         
         int performanceGap = 100 - score;
@@ -89,7 +89,6 @@ void AtRiskManager::displayAtRisk() {
     cout << string(85, '-') << "\n";
 
     for (int i = 0; i < count; i++) {
-        // We highlight CRITICAL and WARNING as high priority
         cout << left << setw(10) << riskList[i].id 
              << setw(10) << riskList[i].riskScore 
              << setw(12) << riskList[i].status 
@@ -98,7 +97,8 @@ void AtRiskManager::displayAtRisk() {
 }
 
 void AtRiskManager::exportRiskReport() {
-    ofstream outFile("dataset/data.csv", ios::trunc); 
+
+    ofstream outFile("dataset/risk_report.csv", ios::trunc);
     
     outFile << "StudentID,Name,Topic,Score,Passed,TimeSpent,Timestamp,RiskScore,Status,Recommendation\n";
     
@@ -106,7 +106,7 @@ void AtRiskManager::exportRiskReport() {
         outFile << riskList[i].id << "," 
                 << riskList[i].name << "," 
                 << riskList[i].topic << "," 
-                 << riskList[i].score << ","
+                << riskList[i].score << ","
                 << riskList[i].passed << ","
                 << riskList[i].timeSpent << ","
                 << riskList[i].timestamp << ","
@@ -116,8 +116,10 @@ void AtRiskManager::exportRiskReport() {
     }
     
     outFile.close();
-    cout << "Data has been updated with Risk Analysis and Recommendations.\n";
+    cout << "Risk report exported to dataset/risk_report.csv\n";
+    cout << "Raw activity logs in dataset/data.csv are preserved.\n";
 }
+
 void AtRiskManager::handleTask4Menu() {
     RiskAnalysis(); 
 

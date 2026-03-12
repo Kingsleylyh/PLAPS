@@ -111,8 +111,10 @@ void ActivityLogging::filterLogsByID(string id) {
 }
 
 void ActivityLogging::exportData() {
-    ofstream outFile("dataset/data.csv", ios::app); 
-    
+    ofstream outFile("dataset/data.csv", ios::trunc);
+
+    outFile << "StudentID,Name,Topic,Score,Passed,TimeSpent,Timestamp\n";
+
     for (int i = 0; i < currentCount; i++) {
         int index = (front + i) % maxSize;
         outFile << logQueue[index].studentID << "," 
@@ -124,5 +126,5 @@ void ActivityLogging::exportData() {
                 << logQueue[index].timestamp << "\n";
     }
     outFile.close();
-    cout << "exported " << currentCount << " logs to Data File\n";
+    cout << "Exported " << currentCount << " logs to dataset/data.csv\n";
 }

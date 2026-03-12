@@ -94,8 +94,9 @@ void ActivityNavigation::handleTask2Menu(SessionManagement &sessionSys, Activity
 
             if (userAns == 'U') {
                 if (historyStack != nullptr) {
-                    totalScore -= historyStack->data.score;
+                    int undoScore = historyStack->data.score;
                     undoLastActivity();
+                    totalScore -= undoScore;
                     currentQ--;
                     validAction = true; 
                 } else {
